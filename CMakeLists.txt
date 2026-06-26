@@ -6,18 +6,16 @@ include(GNUInstallDirs)
 # Dependencies
 # ---------------------------------------------------------------------
 find_package(pinlog REQUIRED)
-find_package(pinstr REQUIRED)
+find_package(pinmem REQUIRED)
 
 
-set(CMAKE_SKIP_BUILD_RPATH FALSE)
-set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+# ---set(CMAKE_SKIP_BUILD_RPATH FALSE)                    # keep build RPATH
+set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)             # use install RPATH during build
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)          # add linked directories
 
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-
-
+# Build-time: look in current build dir (for libpinmem) and in pinlog's location
 set(CMAKE_BUILD_RPATH 
-    "${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinlog::pinlog>"
-    "${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinmem::pinmem>"
+    "${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinlog::pinlog>:${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinmem::pinmem>"
 )
 
 # Install-time: look in the standard library install directory
@@ -25,7 +23,7 @@ set(CMAKE_INSTALL_RPATH
     "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}"
 )
 
-# ---------------------------------------------------------------------
+
 # Libraries
 # ---------------------------------------------------------------------
 add_library(pinstr SHARED src/pinstr.c)
@@ -42,10 +40,8 @@ set_target_properties(pinstr_static PROPERTIES
     OUTPUT_NAME pinstr 
     CLEAN_DIRECT_OUTPUT 1)
 
-target_link_libraries(pinstr PRIVATE pinlog)
-target_link_libraries(pinstr PRIVATE pinmem)
-target_link_libraries(pinstr_static PRIVATE pinlog)
-target_link_libraries(pinstr_static PRIVATE pinmem)
+target_link_libraries(pinstr PUBLIC pinlog pinmem)
+target_link_libraries(pinstr_static PUBLIC pinlog pinmem)
 
 target_include_directories(pinstr PRIVATE include/)
 target_include_directories(pinstr_static PRIVATE include/)

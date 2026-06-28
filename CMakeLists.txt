@@ -18,6 +18,10 @@ set(CMAKE_BUILD_RPATH
     "${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinlog::pinlog>:${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:pinmem::pinmem>"
 )
 
+
+# For pinmem, Set to 0 when compiling for production
+add_compile_definitions(PINMEM_DEBUG=1 PINMEM_DEBUG_ALLOCATION_ATTEMPT=1)
+
 # Install-time: look in the standard library install directory
 set(CMAKE_INSTALL_RPATH 
     "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}"
